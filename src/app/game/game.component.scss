@@ -1,10 +1,9 @@
 .game-container {
   position: relative;
-  width: 320px;
+  width: 400px;
   height: 480px;
   overflow: hidden;
   border: 2px solid black;
-  margin: 0 auto;
 }
 
 .background {
@@ -14,43 +13,40 @@
   z-index: 0;
 }
 
+.score-display {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  color: white;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.coin {
+  width: 24px;
+  height: 24px;
+  margin-right: 5px;
+}
+
 .money {
   position: absolute;
   left: 50px;
   width: 40px;
+  height: 40px;
   z-index: 2;
 }
 
 .pipe {
   position: absolute;
   width: 50px;
-  z-index: 1;
+  background: linear-gradient(to right, #4caf50, #8bc34a);
+  border: 2px solid #388e3c;
+  z-index: 1; /* boruları arka planın üstüne getirir */
 }
 
-.top-pipe {
-  top: 0;
-}
 
-.bottom-pipe {
-  position: absolute;
-}
-
-.score {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  font-size: 24px;
-  font-weight: bold;
-  color: white;
-  z-index: 3;
-}
-.game-over {
-  position: absolute;
-  top: 40%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: white;
-  padding: 20px;
-  border-radius: 10px;
-  text-align: center;
-}
+.pipe.top { top: 0; }
+.pipe.bottom { bottom: 0; }

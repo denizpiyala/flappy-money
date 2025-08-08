@@ -1,20 +1,29 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 
+interface Pipe {
+  x: number;
+  topHeight: number;
+  bottomHeight: number;
+  passed: boolean;
+}
+
 @Component({
+  standalone: true,
   selector: 'app-game',
   templateUrl: './game.component.html',
   styleUrls: ['./game.component.scss']
 })
 export class GameComponent implements OnInit {
+
   gravity = 2;
   lift = 35;
   moneyY = 200;
   velocity = 0;
 
-  pipes: any[] = [];
-  pipeInterval: any;
-  gameLoop: any;
+  pipes: Pipe[] = [];
   score = 0;
+  gameLoop: any;
+  pipeInterval: any;
 
   cashSound!: HTMLAudioElement;
 
@@ -24,73 +33,96 @@ export class GameComponent implements OnInit {
   }
 
   startGame() {
-    // Önce oyun değişkenlerini sıfırla
-    this.pipes = [];
-    this.score = 0;
-    this.moneyY = 200;
-    this.velocity = 0;
+  this.pipes = [];
+  this.score = 0;
+  this.moneyY = 200;
+  this.velocity = 0;
 
-    this.spawnPipes();
+  this.addPipe();
+  console.log('İlk pipe eklendi:', this.pipes); // <<< burası kontrol için
 
-    this.gameLoop = setInterval(() => {
-      // Para kesesi hareketi
-      this.velocity += this.gravity;
-      this.moneyY += this.velocity;
+  this.spawnPipes();
 
-      // Yere çarpma kontrolü
-      if (this.moneyY > 440) {
-        this.moneyY = 440;
+  this.gameLoop = setInterval(() => {
+    this.velocity += this.gravity;
+    this.moneyY += this.velocity;
+
+    if (this.moneyY > 440) {
+      this.moneyY = 440;
+      this.gameOver();
+    }
+    if (this.moneyY < 0) {
+      this.moneyY = 0;
+    }
+
+    this.pipes.forEach(pipe => {
+      pipe.x -= 2;
+
+      if (!pipe.passed && pipe.x + 50 < 50) {
+        pipe.passed = true;
+        this.score++;
+        this.cashSound.play();
+      }
+
+      if (this.checkCollision(pipe)) {
         this.gameOver();
       }
-      // Yukarı sınır
-      if (this.moneyY < 0) {
-        this.moneyY = 0;
-      }
+    });
 
-      // Boruların hareketi
-      this.pipes.forEach(pipe => {
-        pipe.x -= 2;
+    console.log('Pipes güncel:', this.pipes); // <<< burada da göreceğiz
 
-        // Skor kontrolü
-        if (!pipe.passed && pipe.x + 50 < 50) {
-          pipe.passed = true;
-          this.score++;
-          this.cashSound.play();
-        }
+    this.pipes = this.pipes.filter(pipe => pipe.x > -60);
+  }, 20);
+}
 
-        // Çarpışma kontrolü
-        if (
-          // Üst boruya çarpma
-          (50 + 40 > pipe.x && 50 < pipe.x + 50 && this.moneyY < pipe.topHeight) ||
-          // Alt boruya çarpma
-          (50 + 40 > pipe.x && 50 < pipe.x + 50 && this.moneyY + 40 > pipe.bottomY)
-        ) {
-          this.gameOver();
-        }
-      });
+  addPipe() {
+    const topHeight = Math.floor(Math.random() * 200) + 50;
+    const gap = 120;
+    const bottomHeight = 480 - topHeight - gap;
 
-      // Ekrandan çıkan boruları temizle
-      this.pipes = this.pipes.filter(pipe => pipe.x > -60);
-    }, 20);
+    this.pipes.push({
+      x: 400,
+      topHeight: topHeight,
+      bottomHeight: bottomHeight,
+      passed: false
+    });
   }
-
-
 
   spawnPipes() {
     this.pipeInterval = setInterval(() => {
-      const topHeight = Math.floor(Math.random() * 200) + 50; //ÜST BORU YÜKSEKLİK
-      const gap = 120; // BORULAR ARASINDAKİ BOŞLUK
-      const bottomHeight = 480 - topHeight - gap;
-
-      this.pipes.push({
-        x: 400, // sağdan sola hareket edecek
-        topHeight,
-        bottomHeight,
-        bottomY: topHeight + gap,
-        passed: false
-
-      });
+      this.addPipe();
     }, 2000);
+  }
+
+  checkCollision(pipe: Pipe): boolean {
+    const moneyX = 50; // para kesesinin X pozisyonu
+    const moneySize = 40;
+
+    // Üst boru çarpışması
+    if (
+      moneyX < pipe.x + 50 &&
+      moneyX + moneySize > pipe.x &&
+      this.moneyY < pipe.topHeight
+    ) {
+      return true;
+    }
+
+    // Alt boru çarpışması
+    if (
+      moneyX < pipe.x + 50 &&
+      moneyX + moneySize > pipe.x &&
+      this.moneyY + moneySize > (480 - pipe.bottomHeight)
+    ) {
+      return true;
+    }
+
+    return false;
+  }
+
+  gameOver() {
+    clearInterval(this.gameLoop);
+    clearInterval(this.pipeInterval);
+    alert(`Oyun bitti! Skorun: ${this.score}`);
   }
 
   @HostListener('window:keydown', ['$event'])
@@ -98,12 +130,5 @@ export class GameComponent implements OnInit {
     if (event.code === 'Space') {
       this.velocity = -this.lift;
     }
-  }
-
-  gameOver() {
-    clearInterval(this.gameLoop);
-    clearInterval(this.pipeInterval);
-    // Basit alert yerine ekran üstüne yazı da ekleyebiliriz
-    alert(`Oyun bitti! Skorun: ${this.score}`);
   }
 }

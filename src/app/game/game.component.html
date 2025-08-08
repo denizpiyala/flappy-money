@@ -1,31 +1,22 @@
 <div class="game-container">
+  <!-- Arka plan -->
   <img class="background" src="assets/images/flappybirdbg.png" />
-  <img class="money" [style.top.px]="moneyY" src="assets/images/money-bag.png" />
 
-  <!-- Üst borular -->
-  <img
-    class="pipe top-pipe"
-    *ngFor="let pipe of pipes"
-    [style.left.px]="pipe.x"
-    [style.height.px]="pipe.topHeight"
-    src="assets/images/toppipe.png"
-  />
+  <!-- Skor -->
+  <div class="score-display">
+    <img src="assets/images/money-bag.png" class="coin" />
+    <span>{{ score }}</span>
+  </div>
 
-  <!-- Alt borular -->
-  <img
-    class="pipe bottom-pipe"
-    *ngFor="let pipe of pipes"
-    [style.left.px]="pipe.x"
-    [style.top.px]="pipe.bottomY"
-    [style.height.px]="pipe.bottomHeight"
-    src="assets/images/bottompipe.png"
-  />
+  <!-- Para kesesi -->
+  <img src="assets/images/money-bag.png" class="money" [style.top.px]="moneyY" />
 
-  <div class="score">💰 {{ score }}</div>
-  <div *ngIf="!gameLoop" class="game-over">
-  <h2>Oyun Bitti!</h2>
-  <p>Skorun: {{ score }}</p>
-  <button (click)="startGame()">Yeniden Oyna</button>
-</div>
+  <!-- Borular -->
+  <ng-container *ngFor="let pipe of pipes">
+    <!-- Üst boru -->
+    <div class="pipe top" [style.height.px]="pipe.topHeight" [style.left.px]="pipe.x"></div>
 
+    <!-- Alt boru -->
+    <div class="pipe bottom" [style.height.px]="pipe.bottomHeight" [style.left.px]="pipe.x"></div>
+  </ng-container>
 </div>
